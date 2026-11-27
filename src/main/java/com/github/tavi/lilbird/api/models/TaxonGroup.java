@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.Function;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
@@ -21,45 +22,85 @@ public class TaxonGroup {
     }
 
     /**
-     * Groups the given cards by species count. <p>
-     * If the total species range of cards ({@code max - min})
-     * is less than 10, groups by the exact number of species. <p>
-     * If the range doesn't have a proper start (such as 1, 11, 21, ...), 
-     * groups by the exact number of species until this condition is met; 
-     * then groups by ranges of ten (e.g. 10+, 20+, 30+, ...). <p>
-     * In all other cases groups by ranges of ten right away.
+     * Groups the given cards by their species count. <p>
+     * Grouping by ranges of 10 (e.g. 1-9, 10-19, 20-29, ...)
+     * is <b>prefered</b>. <p>
+     * If the result contains only <b>one</b> group, 
+     * regroups the cards by the exact number of species. <p>
+     * If the result contains only <b>two</b> groups,
+     * regroups <b>the first group</b> by the exact number of species.
+     * Leaves the second group untouched.
      */
     public static List<TaxonGroup> createGroups(List<TaxonCard> fromCards) {
-        fromCards.sort(TaxonGroup::compareBySpecies);
+        List<TaxonGroup> result = new ArrayList<>();
 
-        int rangeStart = fromCards.get(0).getSpeciesCount();
-        int rangeEnd = fromCards.get(fromCards.size() - 1).getSpeciesCount();
-        int rangeSize = rangeEnd - rangeStart;
+        TaxonGroupsBuilder by10Builder = new TaxonGroupsBuilder();
+        by10Builder.groupBy(fromCards, species -> species / 10 * 10);
 
-        boolean rangeIsTiny = (rangeSize < 10);
-        boolean newRangeStartReached = (rangeStart < 10) ? (rangeStart % 10 == 1) : (rangeStart % 10 == 0);
-
-        Map<Integer,List<TaxonCard>> groupedByTen = new TreeMap<>();
-        for (TaxonCard card : fromCards) {
-            int key = card.getSpeciesCount();
-            if (!newRangeStartReached)
-                newRangeStartReached = (key / 10 != rangeStart / 10);
-            // Group by 10 if:
-            if (!rangeIsTiny && newRangeStartReached) {
-                key /= 10;
-                key *= 10;
-                newRangeStartReached = newRangeStartReached || (key % 10 == 1);
-            }
-            // Else group by exact species count
-            groupedByTen
-                .computeIfAbsent(key, k -> new ArrayList<>())
-                .add(card);
+        // Unwrap the first group, if needed
+        if (by10Builder.size() <= 2) {
+            List<TaxonCard> firstGroup = by10Builder.popFirst();
+            TaxonGroupsBuilder byExactBuilder = new TaxonGroupsBuilder();
+            byExactBuilder.groupBy(firstGroup, species -> species);
+            result.addAll(byExactBuilder.build());
+        }
+        // Add remaining groups, if any
+        if (!by10Builder.isEmpty()) {
+            result.addAll(by10Builder.build());
         }
 
-        return groupedByTen.entrySet()
-            .stream()
-            .map(e -> new TaxonGroup(e.getValue()))
-            .toList();
+        return result;
+    }
+
+
+    /** 
+     * A helper class that groups {@link TaxonCard}s into {@link TaxonGroup}s
+     * by the common ranges of species in taxon.
+     */
+    private static class TaxonGroupsBuilder {
+
+        TreeMap<Integer,List<TaxonCard>> groups = new TreeMap<>();
+
+        /**
+         * Groups the cards by some species range.
+         * 
+         * @param rangeSupplier Converts the {@link TaxonCard#getSpeciesCount()}
+         *                      into corresponding range.
+         */
+        void groupBy(List<TaxonCard> cards, Function<Integer,Integer> rangeSupplier) {
+            for (TaxonCard card : cards) {
+                groups
+                    .computeIfAbsent(
+                        rangeSupplier.apply(card.getSpeciesCount()),
+                        k -> new ArrayList<>()
+                    )
+                    .add(card);
+            } 
+        }
+
+        int size() {
+            return groups.size();
+        }
+
+        boolean isEmpty() {
+            return groups.isEmpty();
+        }
+
+        /** Removes and returns the first group of cards. */
+        List<TaxonCard> popFirst() {
+            Map.Entry<Integer,List<TaxonCard>> firstEntry = groups.firstEntry();
+            groups.remove(firstEntry.getKey());
+            return firstEntry.getValue();
+        }
+
+        /** Builds a list of taxon groups; each group is assigned a specific species range. */
+        List<TaxonGroup> build() {
+            return groups.entrySet()
+                .stream()
+                .map(e -> new TaxonGroup(e.getValue()))
+                .toList();
+        }
+
     }
     
 
@@ -76,11 +117,12 @@ public class TaxonGroup {
      * Sets the contained cards and sorts the list by species count.
      * <p>
      * <b>Note</b>: This method is only for the Jackson library.
-     * Prefer using {@link #compareBySpecies(TaxonCard, TaxonCard)} instead.
+     * Prefer using {@link TaxonGroup#createGroups(List)} instead.
      */
     @JsonProperty("cards_in_group")
     public void setCardsInGroup(List<TaxonCard> cards) {
-        cardsInGroup = cards;
+        // May be immutable
+        cardsInGroup = new ArrayList<>(cards);
         cardsInGroup.sort(TaxonGroup::compareBySpecies);
     }
 
