@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.github.tavi.lilbird.api.models.TaxonCard;
+import com.github.tavi.lilbird.api.models.TaxonGroup;
 import com.github.tavi.lilbird.services.TaxonService;
 import com.github.tavi.lilbird.util.enums.TaxonType;
 
@@ -55,10 +56,40 @@ public class TaxonsPublicAPI {
             service.filterBySpeciesRange(
                 taxonType, 
                 species, 
-                species + range,
+                range,
                 locale
             )
         );
+    }
+
+    /** Filters taxons and groups them by species ranges. */
+    @GetMapping("/filter/{taxonType}/group")
+    public ResponseEntity<List<TaxonGroup>> groupBySpecies(
+            @PathVariable(
+                "taxonType"
+            ) TaxonType taxonType,
+            @RequestParam(
+                name = "species"
+            ) int species,
+            @RequestParam(
+                name = "range", 
+                required = false, 
+                defaultValue = "0"
+            ) int range,
+            @RequestParam(
+                name = "locale",
+                required = false,
+                defaultValue = "en"
+            ) Locale locale
+        ) 
+    {
+        List<TaxonCard> cards = service.filterBySpeciesRange(
+            taxonType, 
+            species, 
+            range, 
+            locale
+        );
+        return ResponseEntity.ok(TaxonGroup.createGroups(cards));
     }
 
 }
