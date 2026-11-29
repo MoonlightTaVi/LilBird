@@ -42,9 +42,9 @@ public class NameEntity {
     )
     private BirdEntity reference;
 
-    /** The locale of the name. Defaults to latin. */
+    /** The locale of the name. Defaults to English. */
     @Column(name = "locale", nullable = false)
-    private Locale locale = Locale.forLanguageTag("la");
+    private Locale locale = Locale.ENGLISH;
     
     /** The name as it is displayed for user. */
     @Column(name = "name_displayed", nullable = false)

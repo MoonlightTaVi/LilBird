@@ -1,10 +1,13 @@
 package com.github.tavi.lilbird.api.pub;
 
+import java.util.Locale;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.github.tavi.lilbird.api.models.BirdCard;
@@ -26,10 +29,15 @@ public class BirdsPublicAPI {
      */
     @GetMapping("/{name_latin}")
     public ResponseEntity<BirdCard> getCardByName(
-            @PathVariable("name_latin") String nameLatin
+            @PathVariable("name_latin") String nameLatin,
+            @RequestParam(
+                name = "lang",
+                required = false,
+                defaultValue = "en"
+            ) Locale locale
         )
     {
-        return ResponseEntity.ok(service.getCard(nameLatin));
+        return ResponseEntity.ok(service.getCard(nameLatin, locale));
     }
 
 }

@@ -57,8 +57,7 @@ public class BirdService {
     }
 
     /** The same bird as {@link #getBird(String)}, but assembled into a card. */
-    public BirdCard getCard(String nameLatin) throws NotFoundException {
-        Locale locale = Locale.ENGLISH; // TODO Using EN locale for now
+    public BirdCard getCard(String nameLatin, Locale locale) throws NotFoundException {
         BirdEntity birdEntity = getBird(nameLatin);
         BirdCard birdCard = new BirdCard(birdEntity);
 

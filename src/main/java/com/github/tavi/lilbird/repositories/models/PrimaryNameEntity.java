@@ -23,25 +23,30 @@ import lombok.NoArgsConstructor;
  * but many primary names total.
  * Some birds may have no primary names (they are not localized).
  */
-@Data @NoArgsConstructor 
+@Data
 @Entity(name = "PrimaryName")
 @Table(name = "PrimaryNames")
 public class PrimaryNameEntity {
 
     @EmbeddedId 
-    private PrimaryNameId id = new PrimaryNameId();
+    private PrimaryNameId id = null;
 
     @Column(
         name = "name_value",
         nullable = false
     )
-    private String nameValue;
+    private String nameValue = null;
 
 
     public PrimaryNameEntity(BirdEntity reference, Locale locale, String nameValue) {
         id = new PrimaryNameId(reference, locale);
         this.nameValue = nameValue;
     }
+
+    public PrimaryNameEntity() {
+        id = new PrimaryNameId(); 
+    }
+
 
     public void setReference(BirdEntity reference) {
         id.reference = reference;
@@ -70,7 +75,7 @@ public class PrimaryNameEntity {
 
         /** The locale of this primary name. */
         @Column(name = "language_tag")
-        Locale locale = Locale.forLanguageTag("ru");
+        Locale locale = Locale.ENGLISH;
 
 
         /** The ID of the referenced bird, for convenience. */
