@@ -108,12 +108,24 @@ public class BasicTaxonsTests {
         client.get()
             .uri(
                 filterUri + "/family?species={species}",
-                0
+                1
             )
             .exchange()
             .expectStatus().isOk()
             .expectBody(new ParameterizedTypeReference<List<TaxonCard>>() {})
             .value(list -> assertEquals(0, list.size()));
+    }
+    
+    @Test
+    public void getByLengthBadRequest() {
+        postTaxon();
+        client.get()
+            .uri(
+                filterUri + "/family?species={species}",
+                0
+            )
+            .exchange()
+            .expectStatus().isBadRequest();
     }
 
     @Test
