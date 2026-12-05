@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.Function;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.Data;
@@ -147,6 +148,7 @@ public class TaxonGroup {
     }
 
     /** @return {@code true} if all of the taxons in this group share the same species count. */
+    @JsonIgnore
     public boolean isSharedSpeciesCount() {
         return getMinSpecies() == getMaxSpecies();
     }
