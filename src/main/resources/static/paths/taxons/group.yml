@@ -1,0 +1,39 @@
+get:
+  summary: Filter a list of taxon and group by ranges of species count.
+  parameters:
+    - in: path
+      name: taxonType
+      required: true
+      schema:
+        $ref: "../../schemas/common/taxon-type.yml"
+      description: Type of the taxon (e.g. 'family').
+    - in: query
+      name: species
+      required: true
+      schema:
+        type: integer
+        min: 1
+        example: 1
+      description: The desired minimum number of species in each taxon.
+    - in: query
+      name: range
+      required: false
+      schema:
+        type: integer
+        min: 0
+        default: 0
+      description: The range of species will be added to the minimum to get the maximum of species in taxons.
+    - in: query
+      name: locale
+      required: false
+      schema:
+        $ref: "../../schemas/common/locale.yml"
+  responses:
+    "200":
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: "../../schemas/taxons/group.yml"
+      description: A JSON array of objects.

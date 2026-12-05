@@ -6,17 +6,9 @@ info:
     A bird is identified by its latin name. Alternative latin names and
     localized names are separate values on the bird card.
 servers:
-  - url: http://localhost:8080
+  - url: http://localhost:8080/api/v1
 paths:
-  api/v1/birds:
-    $ref: './paths/birds-list.yml'
-  api/v1/birds/{name_latin}:
-    $ref: './paths/bird-card-get.yml'
-  api/v1/admin/birds:
-    $ref: './paths/bird-card-post.yml'
-  api/v1/admin/taxons:
-    $ref: './paths/taxons-create.yml'
-  api/v1/taxons/{latin_name}:
-    $ref: './paths/taxons-get.yml'
-  api/v1/taxons/filter:
-    $ref: './paths/taxons-filter.yml'
+  /taxons/filter/{taxonType}:
+    $ref: "./paths/taxons/filter.yml"
+  /taxons/filter/{taxonType}/group:
+    $ref: "./paths/taxons/group.yml"

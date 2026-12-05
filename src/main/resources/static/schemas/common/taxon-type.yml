@@ -1,0 +1,4 @@
+type: string
+enum: [order, family, genus, species]
+example: family
+description: A rank of a taxon in the biological classification.

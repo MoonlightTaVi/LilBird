@@ -1,0 +1,7 @@
+type: string
+description: >
+  A string that may contain only latin letters of any case, hyphens (-)
+  and white space, and must contain at least one letter. null is not valid.
+pattern: '^(?=.*[a-zA-Z])[a-zA-Z\s-]+$'
+minLength: 1
+example: Parus major
