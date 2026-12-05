@@ -12,7 +12,7 @@ get:
       required: true
       schema:
         type: integer
-        min: 1
+        minimum: 1
         example: 1
       description: The desired minimum number of species in each taxon.
     - in: query
@@ -20,7 +20,7 @@ get:
       required: false
       schema:
         type: integer
-        min: 0
+        minimum: 0
         default: 0
       description: The range of species will be added to the minimum to get the maximum of species in taxons.
     - in: query

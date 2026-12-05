@@ -11,13 +11,12 @@ properties:
     description: The primary latin name of the taxon.
   species_count:
     type: integer
-    min: 1
+    minimum: 1
     example: 1
     description: Number of species in this taxon.
   locale:
     allOf:
       - $ref: "../common/locale.yml"
-    example: en
     description: The locale of the localized names.
   name_primary:
     type: string
@@ -27,10 +26,9 @@ properties:
     type: array
     items:
       type: string
-      nullable: false
-    default: []
     example:
       - Polar owl
       - White owl
       - Arctic owl
+    default: []
     description: Other localized names, if any.

@@ -7,11 +7,11 @@ properties:
     description: Taxons in this group, as cards.
   min_species:
     type: integer
-    min: 1
+    minimum: 1
     example: 1
     description: The taxon with the minimal number of species in this group.
   max_species:
     type: integer
-    min: 1
+    minimum: 1
     example: 1
     description: The taxon with the maximal number of species in this group.
