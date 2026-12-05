@@ -12,3 +12,5 @@ paths:
     $ref: "./paths/taxons/filter.yml"
   /taxons/filter/{taxonType}/group:
     $ref: "./paths/taxons/group.yml"
+  /admin/taxons:
+    $ref: "./paths/taxons/create-taxon.yml"

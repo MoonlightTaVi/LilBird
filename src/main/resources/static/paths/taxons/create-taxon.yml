@@ -1,0 +1,11 @@
+post:
+  description: Create a new taxon entry from card.
+  requestBody:
+    content:
+      application/json:
+        schema:
+          $ref: "../../schemas/taxons/card.yml"
+    required: true
+  responses:
+    "201":
+      description: Created.
