@@ -30,7 +30,7 @@ public class TaxonsAdminAPI {
     TaxonService service;
 
     /** Create a new taxon database entry. */
-    @PostMapping("/")
+    @PostMapping()
     @ResponseStatus(HttpStatus.CREATED)
     public void postTaxon(
         @RequestBody @Valid TaxonCard taxonCard
