@@ -1,4 +1,0 @@
-type: array
-description: Every bird row. Each item is only the latin name and its normalized id.
-items:
-  $ref: "./bird-entity.yml"
