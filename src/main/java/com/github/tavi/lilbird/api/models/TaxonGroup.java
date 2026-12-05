@@ -1,6 +1,7 @@
 package com.github.tavi.lilbird.api.models;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -37,6 +38,8 @@ public class TaxonGroup {
 
         TaxonGroupsBuilder by10Builder = new TaxonGroupsBuilder();
         by10Builder.groupBy(fromCards, species -> species / 10 * 10);
+        if (by10Builder.isEmpty())
+            return Collections.emptyList();
 
         // Unwrap the first group, if needed
         if (by10Builder.size() <= 2) {
