@@ -12,7 +12,7 @@
     <appender name="APP" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>logs/libird.log</file>
         <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
-            <fileNamePattern>logs/archive/${cdate}-libird.log</fileNamePattern>
+            <fileNamePattern>logs/archive/${cdate}-lilbird.log</fileNamePattern>
             <maxHistory>5</maxHistory>
             <totalSizeCap>100MB</totalSizeCap>
         </rollingPolicy>
@@ -32,11 +32,10 @@
     <root level="WARN">
         <appender-ref ref="STDOUT"/>
     </root>
-    <logger name="org.springframework" level="INFO" additivity="false">
+    <logger name="org.springframework" level="INFO">
         <appender-ref ref="SPRING"/>
     </logger>
-    <logger name="com.github.tavi" level="DEBUG" additivity="false">
-        <appender-ref ref="STDOUT"/>
+    <logger name="com.github.tavi" level="DEBUG"> 
         <appender-ref ref="APP"/>
     </logger>
 
