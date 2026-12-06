@@ -1,0 +1,17 @@
+type: object
+properties:
+  cards_in_group:
+    type: array
+    items:
+      $ref: "./card.yml"
+    description: Taxons in this group, as cards.
+  min_species:
+    type: integer
+    minimum: 1
+    example: 1
+    description: The taxon with the minimal number of species in this group.
+  max_species:
+    type: integer
+    minimum: 1
+    example: 1
+    description: The taxon with the maximal number of species in this group.

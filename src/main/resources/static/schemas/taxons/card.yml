@@ -1,0 +1,34 @@
+type: object
+properties:
+  taxon_type:
+    allOf:
+      - $ref: "../common/taxon-type.yml"
+    description: Type of this taxon.
+  latin_name:
+    allOf:
+      - $ref: "../common/latin-name.yml"
+    example: Bubo scandiacus
+    description: The primary latin name of the taxon.
+  species_count:
+    type: integer
+    minimum: 1
+    example: 1
+    description: Number of species in this taxon.
+  locale:
+    allOf:
+      - $ref: "../common/locale.yml"
+    description: The locale of the localized names.
+  name_primary:
+    type: string
+    description: The localized primary name of the taxon.
+    example: Snowy owl
+  alternative_names:
+    type: array
+    items:
+      type: string
+    example:
+      - Polar owl
+      - White owl
+      - Arctic owl
+    default: []
+    description: Other localized names, if any.

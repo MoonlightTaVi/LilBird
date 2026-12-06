@@ -1,0 +1,115 @@
+package lilbird.api;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.DirtiesContext;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.client.RestTestClient;
+
+import com.github.tavi.lilbird.App;
+import com.github.tavi.lilbird.api.models.BirdCard;
+
+
+/**
+ * Tests for the bird card API.
+ * <p>
+ * Each test starts from an empty database. Use only the {@code test} profile.
+ */
+@SpringBootTest(classes = App.class)
+@AutoConfigureRestTestClient
+@ActiveProfiles("test")
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+public class BasicHttpTests {
+
+    private static BirdCard cardDto;
+
+    @BeforeAll
+    public static void setup() {
+        cardDto = new BirdCard("Bubo scandiacus");
+        cardDto.setNamePrimary("LowL");
+        cardDto.setAlternativeNames(List.of(
+            "Owl", "Polar Owl", "Полярная сова", "Nyctea scandiaca"
+        ));
+    }
+
+
+    @Autowired
+    private RestTestClient rest;
+
+    /** Posts {@link #cardDto} before each test. */
+    @BeforeEach
+    public void postBird() {
+        rest.post()
+            .uri("/api/v1/admin/birds")
+            .body(cardDto)
+            .exchange()
+            .expectStatus().isCreated();
+    }
+
+    @Test
+    public void birdStatusCreated() {
+        BirdCard dto = new BirdCard("Corvus corax");
+        rest.post()
+            .uri("/api/v1/admin/birds")
+            .body(dto)
+            .exchange()
+            .expectStatus().isCreated();
+    }
+
+    @Test
+    public void getNotFound() {
+        rest.get()
+            .uri("/api/v1/birds/{title}", "Corvus corax")
+            .exchange()
+            .expectStatus().isNotFound();
+    }
+
+    @Test
+    public void getSuccessful() {
+        rest.get()
+            .uri("/api/v1/birds/{title}", cardDto.getNameLatin())
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(BirdCard.class)
+            .value(card -> assertEquals(cardDto, card));
+    }
+
+    /** The normalized id resolves to the same card as the displayed latin name. */
+    @Test
+    public void getByNormalizedId() {
+        rest.get()
+            .uri("/api/v1/birds/{title}", "bubo scandiacus")
+            .exchange()
+            .expectStatus().isOk()
+            .expectBody(BirdCard.class)
+            .value(card -> assertEquals(cardDto, card));
+    }
+
+    @Test
+    public void nameValidation() {
+        BirdCard invalidCard = new BirdCard("Hello, World!");
+        rest.post()
+            .uri("/api/v1/admin/birds")
+            .body(invalidCard)
+            .exchange()
+            .expectStatus().isBadRequest();
+    }
+
+    @Test
+    public void missingLatinName() {
+        rest.post()
+            .uri("/api/v1/admin/birds")
+            .body(new BirdCard())
+            .exchange()
+            .expectStatus().isBadRequest();
+    }
+
+}

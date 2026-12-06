@@ -1,0 +1,16 @@
+openapi: 3.1.0
+info:
+  title: LilBird API for nBirds project
+  description: >
+    The API documentation for LilBird/nBirds ornithology service.
+    A bird is identified by its latin name. Alternative latin names and
+    localized names are separate values on the bird card.
+servers:
+  - url: http://localhost:8080/api/v1
+paths:
+  /taxons/filter/{taxonType}:
+    $ref: "./paths/taxons/filter.yml"
+  /taxons/filter/{taxonType}/group:
+    $ref: "./paths/taxons/group.yml"
+  /admin/taxons:
+    $ref: "./paths/taxons/create-taxon.yml"
