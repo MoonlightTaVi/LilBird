@@ -2,14 +2,12 @@
 FROM eclipse-temurin:17-jdk-alpine AS build
 WORKDIR /app
 
-# Update dependencies
-COPY pom.xml ./pom.xml
 COPY .mvn ./.mvn
-COPY --chmod=755 mvnw ./mvnw
-RUN ./mvnw dependency:go-offline
-# Compile
+COPY pom.xml .
+COPY --chmod=755 mvnw .
+
 COPY src ./src
-RUN ./mvnw -Dmaven.test.skip=true clean package
+RUN --mount=type=cache,target=/root/.m2/ ./mvnw -Dmaven.test.skip=true clean package
 
 ### Run
 FROM eclipse-temurin:17-jre-alpine
